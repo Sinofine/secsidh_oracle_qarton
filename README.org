@@ -1,0 +1,66 @@
+#+TITLE: secsidh CSIDH Group Action Oracle implementation in Qarton
+
+We implemented our circuits of CSIDH Group Action Oracle in Qarton, along with static native-gate resource estimation and a standalone Rust sparse simulator.
+
+* Directory Layout
+
+- =secsidh/= :: Core Python package (circuit construction, resource counting, simulation interface)
+  - =vendor/luo/= :: Vendored Luo modular arithmetic source and license
+- =simulator/= :: Standalone Rust sparse quantum circuit simulator (=secsidh-sim=)
+- =tests/= :: Unit and integration test suite (=pytest=)
+- =reports/= :: Pre-generated static resource report (=standard-resources.json=)
+
+* Setup
+
+- *Python dependencies*: =qarton=, =qiskit=, =pytest=
+- *Rust simulator* (required for simulation tests):
+  #+begin_src bash
+  cd simulator && cargo build --release
+  #+end_src
+  Produces =simulator/target/release/secsidh-sim=.
+
+* Usage
+
+- Run tests:
+  #+begin_src bash
+  pytest tests/
+  #+end_src
+- Regenerate static native-gate resource report:
+  #+begin_src bash
+  python -m secsidh.resources --output reports/standard-resources.json
+  #+end_src
+
+The bundled report uses the default configuration (10,837 ancillary qubits).
+The paper's 10,325-ancilla configuration uses =cofactor_words=21=,
+=legendre_checkpoints=14=, and =image_checkpoints=8=.
+* Module Overview (=secsidh/=)
+
+- *Top-level & Parameters*
+  - =parameters.py= :: Circuit and field parameter definitions
+  - =action.py= :: Top-level group action circuit (=build_action=)
+  - =workspace.py= :: Peak scratch qubit and reusable classical feedback bit calculation
+- *Quantum Subcircuits*
+  - =selection.py= :: Short-exponent selection circuit
+  - =preparation.py= :: Candidate preparation and phase operations
+  - =cofactor.py= :: Cofactor composition with explicit checkpoints
+  - =ladder.py= :: Three-word Montgomery ladder arithmetic
+  - =predicate.py= :: Clean good-point predicate
+  - =image.py= :: Zero-target isogeny image computation
+- *Primitives & Scheduling*
+  - =pebbling.py= :: Pebbling schedules for cofactor and exponentiation
+  - =gates.py= :: Shared reversible gates and borrowed-bit MCX decompositions
+  - =luo.py= :: Lowering Luo primitives to executable Qarton gates
+- *Resource Counting & Simulation*
+  - =luo_resources.py= :: Bounded-lifetime exact EEA counting
+  - =resources.py= :: Static native-gate resource counter
+  - =simulation.py= :: Qarton gate exporter and =secsidh-sim= runner
+
+* Notes
+
+- Static resource counts include all classical conditional operations, excluding state simulation, rotation synthesis, depth estimation, and the Babai frontend.
+- =reports/standard-resources.json= is an existing snapshot; rerun =secsidh.resources= after source changes.
+
+
+* LLM Tool Use Disclosure
+
+We implemented the circuit with the aid of GPT 6 Astra. The Rust based simulator is written completely by GPT 6 Astra, and it's only used in small field simulation.

@@ -1,0 +1,39 @@
+# Python bytecode, environments, and tool caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+
+# Python packaging and test coverage
+/build/
+/dist/
+*.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Rust build outputs (keep Cargo.lock)
+target/
+
+# Local environment files (keep shared templates)
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Editors, Emacs autosaves, and OS metadata
+.idea/
+*.swp
+*.swo
+*~
+\#*#
+.\#*
+.DS_Store
+Thumbs.db
